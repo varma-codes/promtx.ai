@@ -11,7 +11,7 @@ const publicEnvSchema = z.object({
 const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
   DATABASE_URL: z.string().optional().default(""),
-  AI_DEFAULT_PROVIDER: z.enum(["openai", "gemini", "anthropic", "custom"]).default("gemini"),
+  AI_DEFAULT_PROVIDER: z.enum(["rule-based", "openai", "gemini", "anthropic", "custom"]).default("rule-based"),
   AI_DEFAULT_MODEL: z.string().optional().default(""),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(2000).max(120000).default(30000),
   AI_MAX_RETRIES: z.coerce.number().int().min(0).max(4).default(2),
@@ -57,6 +57,8 @@ function hasProviderCredentials(
   parsed: ServerEnv
 ): boolean {
   switch (provider) {
+    case "rule-based":
+      return true;
     case "openai":
       return Boolean(parsed.OPENAI_API_KEY);
     case "gemini":
@@ -69,6 +71,9 @@ function hasProviderCredentials(
 }
 
 function resolveEffectiveProvider(parsed: ServerEnv): ServerEnv["AI_DEFAULT_PROVIDER"] {
+  if (process.env.AI_DEFAULT_PROVIDER === "rule-based") {
+    return "rule-based";
+  }
   if (process.env.AI_DEFAULT_PROVIDER && hasProviderCredentials(parsed.AI_DEFAULT_PROVIDER, parsed)) {
     return parsed.AI_DEFAULT_PROVIDER;
   }
@@ -76,7 +81,7 @@ function resolveEffectiveProvider(parsed: ServerEnv): ServerEnv["AI_DEFAULT_PROV
   if (parsed.OPENAI_API_KEY) return "openai";
   if (parsed.ANTHROPIC_API_KEY) return "anthropic";
   if (parsed.AI_CUSTOM_BASE_URL && parsed.AI_CUSTOM_API_KEY) return "custom";
-  return parsed.AI_DEFAULT_PROVIDER;
+  return "rule-based";
 }
 
 export function getServerEnv(): ServerEnv {
@@ -94,12 +99,7 @@ export function getEnvironmentReadiness() {
   const env = getServerEnv();
   return {
     supabaseConfigured: Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
-    aiProviderConfigured: Boolean(
-      env.OPENAI_API_KEY ||
-        env.GEMINI_API_KEY ||
-        env.ANTHROPIC_API_KEY ||
-        (env.AI_CUSTOM_BASE_URL && env.AI_CUSTOM_API_KEY)
-    ),
+    aiProviderConfigured: true,
     activeAiProvider: env.AI_DEFAULT_PROVIDER,
     paymentsConfigured: Boolean(
       (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) || env.STRIPE_SECRET_KEY

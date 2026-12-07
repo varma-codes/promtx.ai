@@ -17,6 +17,7 @@ import {
   OpenAISpeechProvider,
   OpenAIVisionProvider
 } from "./media-providers";
+import { RuleBasedProvider, RuleBasedVisionProvider } from "./rule-based-provider";
 
 export function getActiveLLMService(fetchImpl?: FetchLike): LLMService {
   const env = getServerEnv();
@@ -24,6 +25,9 @@ export function getActiveLLMService(fetchImpl?: FetchLike): LLMService {
   const maxRetries = env.AI_MAX_RETRIES;
 
   switch (env.AI_DEFAULT_PROVIDER) {
+    case "rule-based": {
+      return new RuleBasedProvider(env.AI_DEFAULT_MODEL || "rule-based-v2");
+    }
     case "openai": {
       if (!env.OPENAI_API_KEY) {
         throw new AIServiceError(
@@ -112,11 +116,7 @@ export function getActiveVisionService(fetchImpl?: FetchLike): VisionService {
       fetchImpl
     });
   }
-  throw new AIServiceError(
-    "AI_PROVIDER_NOT_CONFIGURED",
-    "No vision-capable AI provider is configured. Set GEMINI_API_KEY or OPENAI_API_KEY in .env.local.",
-    503
-  );
+  return new RuleBasedVisionProvider();
 }
 
 export function getActiveSpeechService(fetchImpl?: FetchLike): SpeechTranscriptionService {
@@ -148,4 +148,5 @@ export * from "./provider.interface";
 export * from "./errors";
 export * from "./providers";
 export * from "./media-providers";
+export * from "./rule-based-provider";
 export * from "./usage-tracker";

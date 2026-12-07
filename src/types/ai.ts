@@ -1,4 +1,4 @@
-export type AIProviderId = "openai" | "gemini" | "anthropic" | "custom";
+export type AIProviderId = "rule-based" | "openai" | "gemini" | "anthropic" | "custom";
 
 export interface LLMGenerationInput {
   systemPrompt?: string;

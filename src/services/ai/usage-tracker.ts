@@ -1,6 +1,7 @@
 import type { AIProviderId, PromptUsageMetrics } from "@/types";
 
 const MODEL_PRICING_PER_1K_USD: Record<string, { input: number; output: number }> = {
+  "rule-based-v2": { input: 0, output: 0 },
   "gpt-4o-mini": { input: 0.00015, output: 0.0006 },
   "gpt-4o": { input: 0.0025, output: 0.01 },
   "gemini-2.5-flash": { input: 0.00015, output: 0.0006 },
