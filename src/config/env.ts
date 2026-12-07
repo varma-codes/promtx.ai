@@ -52,11 +52,26 @@ export function getPublicEnv(): PublicEnv {
   });
 }
 
+function resolveEffectiveProvider(parsed: ServerEnv): ServerEnv["AI_DEFAULT_PROVIDER"] {
+  if (process.env.AI_DEFAULT_PROVIDER) {
+    return parsed.AI_DEFAULT_PROVIDER;
+  }
+  if (parsed.OPENAI_API_KEY) return "openai";
+  if (parsed.GEMINI_API_KEY) return "gemini";
+  if (parsed.ANTHROPIC_API_KEY) return "anthropic";
+  if (parsed.AI_CUSTOM_BASE_URL && parsed.AI_CUSTOM_API_KEY) return "custom";
+  return parsed.AI_DEFAULT_PROVIDER;
+}
+
 export function getServerEnv(): ServerEnv {
   if (typeof window !== "undefined") {
     throw new Error("getServerEnv() must only be called on the server.");
   }
-  return serverEnvSchema.parse(process.env);
+  const parsed = serverEnvSchema.parse(process.env);
+  return {
+    ...parsed,
+    AI_DEFAULT_PROVIDER: resolveEffectiveProvider(parsed)
+  };
 }
 
 export function getEnvironmentReadiness() {
