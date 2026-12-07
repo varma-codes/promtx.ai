@@ -6,7 +6,7 @@ import type {
   PromptComparisonResult,
   QualityScoreDimensions
 } from "@/types";
-import { AIServiceError } from "./errors";
+import { formatPlatformDirectives, parseStructuredJsonOutput } from "./prompt-mechanics";
 import { evaluatePromptQuality } from "./quality-scorer";
 import { buildUsageMetrics } from "./usage-tracker";
 import { getActiveLLMService } from "./index";
@@ -59,58 +59,45 @@ export async function comparePrompts(
   });
 
   const systemPrompt = [
-    "You are PromptX AI performing an objective prompt comparison.",
+    "You are PromptX AI performing an objective, evidence-based prompt comparison.",
     "RULES:",
-    "1. Do NOT assume the longer prompt is better; evaluate clarity, constraints, structure, and platform fit.",
-    "2. Identify concrete differences, missing information, and actionable improvements.",
-    "3. When helpful, synthesize a combinedPrompt that merges the strongest elements of the compared prompts.",
-    `Target Platform: ${platform?.name ?? req.platformId}`,
-    `Category: ${category?.name ?? req.categoryId}`,
+    "1. Do NOT assume the longer prompt is better; evaluate clarity, context, constraints, output definition, and platform fit.",
+    "2. Ground every difference and improvement suggestion in the actual prompt labels and contents.",
+    "3. Synthesize a ready-to-paste combinedPrompt that merges the strongest elements of all compared prompts while adhering to the target platform's syntax.",
+    formatPlatformDirectives(platform),
+    `Category: ${category?.name ?? req.categoryId} (expected sections: ${(category?.structureSections ?? []).join(", ")})`,
     'Return ONLY valid JSON: {"keyDifferences":string[],"missingInformation":string[],"suggestedImprovements":string[],"reasoning":string,"combinedPrompt"?:string}.'
   ].join("\n");
 
   const userPrompt = items
-    .map(
-      (it) =>
-        `### ${it.label} (Estimated Score: ${it.qualityScore.overall}/100, Words: ${it.wordCount})\n${it.prompt}`
-    )
+    .map((it) => {
+      const dims = Object.entries(it.qualityScore.dimensions)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(", ");
+      return `### ${it.label} (Overall: ${it.qualityScore.overall}/100, Words: ${it.wordCount}; ${dims})\n"""\n${it.prompt}\n"""`;
+    })
     .join("\n\n");
 
   const startedAt = Date.now();
-  const llmOut = await llm.generate({ systemPrompt, userPrompt, temperature: 0.3, maxTokens: 2400 });
+  const llmOut = await llm.generate({ systemPrompt, userPrompt, temperature: 0.25, maxTokens: 2400 });
   const latencyMs = Date.now() - startedAt;
 
-  const cleaned = llmOut.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    throw new AIServiceError(
-      "AI_MALFORMED_OUTPUT",
-      "The AI provider returned malformed JSON during prompt comparison.",
-      502
-    );
-  }
-
-  const validated = aiCompareOutputSchema.safeParse(parsed);
-  if (!validated.success) {
-    throw new AIServiceError(
-      "AI_OUTPUT_VALIDATION_FAILED",
-      `Comparison output failed validation: ${validated.error.issues[0]?.message ?? "invalid fields"}`,
-      502
-    );
-  }
+  const validatedData = parseStructuredJsonOutput(
+    llmOut.text,
+    aiCompareOutputSchema,
+    "Comparison output"
+  );
 
   return {
     targetPlatform: req.platformId,
     categoryId: req.categoryId,
     items,
     criterionMatrix,
-    keyDifferences: validated.data.keyDifferences,
-    missingInformation: validated.data.missingInformation,
-    suggestedImprovements: validated.data.suggestedImprovements,
-    reasoning: validated.data.reasoning,
-    combinedPrompt: validated.data.combinedPrompt,
+    keyDifferences: validatedData.keyDifferences,
+    missingInformation: validatedData.missingInformation,
+    suggestedImprovements: validatedData.suggestedImprovements,
+    reasoning: validatedData.reasoning,
+    combinedPrompt: validatedData.combinedPrompt,
     usage: buildUsageMetrics({
       provider: llmOut.provider,
       model: llmOut.model,

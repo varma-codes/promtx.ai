@@ -38,36 +38,53 @@ export function evaluatePromptQuality(params: {
 
   const platform = getPlatformById(params.platformId);
   const category = getCategoryById(params.categoryId);
+  const isVisualOrVideo = platform?.modality === "image" || platform?.modality === "video";
 
   // 1. Clarity
-  const hasActionVerbs = /\b(create|build|design|write|analyze|explain|generate|implement|summarize|compare|produce|develop)\b/i.test(text);
+  const hasActionVerbs = /\b(create|build|design|write|analyze|explain|generate|implement|summarize|compare|produce|develop|render|depict|illustrate|film|capture)\b/i.test(text);
+  const hasVisualSubjectLead = isVisualOrVideo && wordCount >= 8;
   const vagueFillerMatches = (lower.match(/\b(stuff|things|something|etc\.|whatever|maybe)\b/g) || []).length;
   const clarity = clampScore(
-    55 + (hasActionVerbs ? 25 : 0) + (wordCount >= 20 ? 15 : 5) - vagueFillerMatches * 10
+    55 + (hasActionVerbs || hasVisualSubjectLead ? 25 : 0) + (wordCount >= 20 ? 15 : 5) - vagueFillerMatches * 10
   );
 
   // 2. Context
-  const contextSignals = countPatternMatches(lower, [
-    /\b(context|background|audience|user|goal|objective|purpose|scenario|domain)\b/,
-    /\b(for|aimed at|intended for|targeting)\b/,
-    /\b(stack|environment|level|tone|industry)\b/
-  ]);
+  const contextSignals = isVisualOrVideo
+    ? countPatternMatches(lower, [
+        /\b(background|setting|environment|scene|atmosphere|mood|era|location)\b/,
+        /\b(lighting|sunlight|neon|cinematic|golden hour|shadow|studio|ambient)\b/,
+        /\b(style|medium|photography|illustration|watercolor|3d|editorial|film)\b/
+      ])
+    : countPatternMatches(lower, [
+        /\b(context|background|audience|user|goal|objective|purpose|scenario|domain)\b/,
+        /\b(for|aimed at|intended for|targeting)\b/,
+        /\b(stack|environment|level|tone|industry)\b/
+      ]);
   const context = clampScore(35 + contextSignals * 20 + (wordCount >= 40 ? 10 : 0));
 
   // 3. Specificity
-  const specificitySignals = countPatternMatches(lower, [
-    /\b(include|must|require|specifically|sections?|pages?|steps?|examples?)\b/,
-    /\d+/,
-    /[:\-•]/
-  ]);
+  const specificitySignals = isVisualOrVideo
+    ? countPatternMatches(lower, [
+        /\b(lens|mm|f\/\d|focal|angle|close-up|wide shot|macro|bokeh|composition|palette|texture)\b/,
+        /\d+/,
+        /[,:\-•]/
+      ])
+    : countPatternMatches(lower, [
+        /\b(include|must|require|specifically|sections?|pages?|steps?|examples?)\b/,
+        /\d+/,
+        /[:\-•]/
+      ]);
   const specificity = clampScore(30 + specificitySignals * 20 + Math.min(15, Math.floor(wordCount / 15)));
 
   // 4. Structure
   const headingsOrTags = (text.match(/(^|\n)\s*(#{1,4}\s+|<[a-z_]+>|[A-Z][A-Za-z &/]{2,30}:|\d+\.\s+|- )/g) || []).length;
+  const visualClauseCount = text.split(/[,.]\s+/).filter((s) => s.trim().length > 4).length;
   const structure = clampScore(
-    params.depth === "quick"
-      ? 60 + (lineCount >= 2 ? 25 : 10) + (headingsOrTags >= 1 ? 10 : 0)
-      : 30 + Math.min(50, headingsOrTags * 10) + (lineCount >= 4 ? 20 : 0)
+    isVisualOrVideo
+      ? 55 + Math.min(30, visualClauseCount * 6) + (headingsOrTags >= 1 ? 10 : 0)
+      : params.depth === "quick"
+        ? 60 + (lineCount >= 2 ? 25 : 10) + (headingsOrTags >= 1 ? 10 : 0)
+        : 30 + Math.min(50, headingsOrTags * 10) + (lineCount >= 4 ? 20 : 0)
   );
 
   // 5. Completeness (coverage of category structure sections)
@@ -83,31 +100,60 @@ export function evaluatePromptQuality(params: {
   const completeness = clampScore(35 + completenessRatio * 60);
 
   // 6. Constraints
-  const constraintSignals = countPatternMatches(lower, [
-    /\b(constraint|avoid|do not|don't|never|must not|limit|maximum|minimum|accessible|security|responsive)\b/,
-    /\b(edge case|error handling|compliance|boundary|scope)\b/,
-    /\b(tone|length|word count|deadline|budget)\b/
-  ]);
+  const constraintSignals = isVisualOrVideo
+    ? countPatternMatches(lower, [
+        /--no\b|\b(avoid|without|no text|no watermark|exclude|clean|sharp focus)\b/,
+        /\b(aspect|ratio|--ar|resolution|4k|framing|centered|rule of thirds)\b/,
+        /\b(palette|color|tone|realism|minimalist)\b/
+      ])
+    : countPatternMatches(lower, [
+        /\b(constraint|avoid|do not|don't|never|must not|limit|maximum|minimum|accessible|security|responsive)\b/,
+        /\b(edge case|error handling|compliance|boundary|scope)\b/,
+        /\b(tone|length|word count|deadline|budget)\b/
+      ]);
   const constraints = clampScore(25 + constraintSignals * 25);
 
   // 7. Expected Output
-  const outputSignals = countPatternMatches(lower, [
-    /\b(output|deliverable|format|return|provide|structure as|json|markdown|table|checklist|code)\b/,
-    /\b(criteria|acceptance|testing|verification|summary)\b/
-  ]);
+  const outputSignals = isVisualOrVideo
+    ? countPatternMatches(lower, [
+        /\b(aspect|ratio|--ar|portrait|landscape|square|wide|vertical|resolution|render|shot|frame)\b/,
+        /\b(medium|photorealistic|cinematic|illustration|vector|3d|editorial|style)\b/
+      ])
+    : countPatternMatches(lower, [
+        /\b(output|deliverable|format|return|provide|structure as|json|markdown|table|checklist|code)\b/,
+        /\b(criteria|acceptance|testing|verification|summary)\b/
+      ]);
   const expectedOutput = clampScore(30 + outputSignals * 32);
 
   // 8. Platform Suitability
   let platformScore = 65;
   if (platform) {
     if (platform.capabilities.supportsStructuredXmlTags) {
-      platformScore += /<[a-z_]+>/i.test(text) ? 30 : 5;
+      const hasOpenCloseXml = /<([a-z_]+)>[\s\S]*<\/\1>/i.test(text);
+      platformScore += hasOpenCloseXml ? 30 : /<[a-z_]+>/i.test(text) ? 20 : 5;
     } else if (platform.capabilities.supportsParameterFlags) {
-      platformScore += /--[a-z]+/i.test(text) || /\b(lighting|composition|lens|aspect)\b/i.test(lower) ? 30 : 5;
+      platformScore += /--[a-z]+/i.test(text) ? 30 : /\b(lighting|composition|lens|aspect)\b/i.test(lower) ? 18 : 5;
     } else if (platform.capabilities.supportsTemporalMotionCues) {
-      platformScore += /\b(camera|pan|tracking|motion|shot|lighting|pacing|scene)\b/i.test(lower) ? 30 : 5;
+      platformScore += /\b(camera|pan|tracking|motion|shot|lighting|pacing|scene|dolly|zoom)\b/i.test(lower) ? 30 : 5;
+    } else if (platform.modality === "image") {
+      const hasRawMidjourneyFlags = /--(?:ar|stylize|v|no|chaos)\b/i.test(text);
+      platformScore += hasRawMidjourneyFlags
+        ? 0
+        : /\b(lighting|composition|framing|palette|style|subject|background)\b/i.test(lower)
+          ? 28
+          : 10;
     } else if (platform.modality === "code") {
-      platformScore += /\b(file|function|type|test|edge case|architecture|stack|error)\b/i.test(lower) ? 30 : 10;
+      const codeSignals = countPatternMatches(lower, [
+        /\b(file|function|type|interface|component|module|endpoint|schema)\b/,
+        /\b(test|lint|build|verify|edge case|error handling|constraint)\b/
+      ]);
+      platformScore += Math.min(30, codeSignals * 15);
+    } else if (platform.id === "gemini") {
+      const geminiSignals = countPatternMatches(lower, [
+        /\b(persona|role|audience|context|input)\b/,
+        /\b(example|format|constraint|table|json|markdown)\b/
+      ]);
+      platformScore += Math.min(30, geminiSignals * 12 + (headingsOrTags >= 2 ? 6 : 0));
     } else {
       platformScore += headingsOrTags >= 2 ? 25 : 10;
     }

@@ -1,7 +1,13 @@
 import { getPlatformById } from "@/config/platforms";
+import { getCategoryById } from "@/config/categories";
+import { getStyleById } from "@/config/styles-and-depths";
 import { aiRefineOutputSchema, refinePromptRequestSchema } from "@/lib/validation/prompt-schema";
 import type { RefinePromptResult } from "@/types";
-import { AIServiceError } from "./errors";
+import {
+  formatPlatformDirectives,
+  getDepthSpecification,
+  parseStructuredJsonOutput
+} from "./prompt-mechanics";
 import { evaluatePromptQuality } from "./quality-scorer";
 import { buildUsageMetrics } from "./usage-tracker";
 import { getActiveLLMService } from "./index";
@@ -14,15 +20,21 @@ export async function refinePrompt(
   const req = refinePromptRequestSchema.parse(rawInput);
   const llm = deps.llmService ?? getActiveLLMService();
   const platform = getPlatformById(req.platformId);
+  const category = getCategoryById(req.categoryId);
+  const style = getStyleById(req.style);
 
   const systemPrompt = [
-    "You are PromptX AI, refining an existing prompt based on the user's follow-up instruction.",
+    "You are PromptX AI, performing a targeted refinement of an existing prompt based on the user's follow-up instruction.",
     "RULES:",
-    "1. Preserve the core task intention and critical requirements from the current prompt unless the user explicitly asks to remove or replace them.",
-    "2. Apply the user's refinement instruction accurately.",
-    `3. Optimize formatting for ${platform?.name ?? req.platformId}: ${(platform?.formattingGuidance ?? []).join(" ")}`,
-    `4. Output language: ${req.outputLanguage}.`,
-    '5. Return ONLY valid JSON: {"refinedPrompt": string, "improvementNotes": string}.'
+    "1. Preserve the core task intention, concrete entities, and unaffected constraints from Current Prompt unless the user explicitly asks to remove or replace them.",
+    "2. Apply the Refinement Instruction accurately without introducing unrelated bloat or conversational preamble.",
+    "3. Return refinedPrompt strictly ready-to-paste (no 'Here is the updated prompt:' wrapper).",
+    formatPlatformDirectives(platform),
+    `Category: ${category?.name ?? req.categoryId}`,
+    `Style (${style?.name ?? req.style}): ${style?.instruction ?? "Use clear, structured language."}`,
+    getDepthSpecification(req.depth),
+    `Output language: ${req.outputLanguage}.`,
+    'Return ONLY valid JSON: {"refinedPrompt": string, "improvementNotes": string}. Keep improvementNotes specific to what changed.'
   ].join("\n");
 
   const userPrompt = [
@@ -31,33 +43,18 @@ export async function refinePrompt(
   ].join("\n\n");
 
   const startedAt = Date.now();
-  const llmOut = await llm.generate({ systemPrompt, userPrompt, temperature: 0.3, maxTokens: 2200 });
+  const llmOut = await llm.generate({ systemPrompt, userPrompt, temperature: 0.25, maxTokens: 2200 });
   const latencyMs = Date.now() - startedAt;
 
-  const cleaned = llmOut.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    throw new AIServiceError(
-      "AI_MALFORMED_OUTPUT",
-      "The AI provider returned malformed JSON during prompt refinement.",
-      502
-    );
-  }
-
-  const validated = aiRefineOutputSchema.safeParse(parsed);
-  if (!validated.success) {
-    throw new AIServiceError(
-      "AI_OUTPUT_VALIDATION_FAILED",
-      `Refinement output failed validation: ${validated.error.issues[0]?.message ?? "invalid fields"}`,
-      502
-    );
-  }
+  const validatedData = parseStructuredJsonOutput(
+    llmOut.text,
+    aiRefineOutputSchema,
+    "Refinement output"
+  );
 
   const qualityScore = evaluatePromptQuality({
     originalPrompt: req.currentPrompt,
-    enhancedPrompt: validated.data.refinedPrompt,
+    enhancedPrompt: validatedData.refinedPrompt,
     platformId: req.platformId,
     categoryId: req.categoryId,
     depth: req.depth
@@ -71,7 +68,7 @@ export async function refinePrompt(
       id: `px_ver_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       promptId,
       versionNumber,
-      content: validated.data.refinedPrompt,
+      content: validatedData.refinedPrompt,
       refinementInstruction: req.refinementInstruction,
       targetPlatform: req.platformId,
       settings: {
@@ -83,7 +80,7 @@ export async function refinePrompt(
       qualityScore,
       createdAt: new Date().toISOString()
     },
-    improvementNotes: validated.data.improvementNotes,
+    improvementNotes: validatedData.improvementNotes,
     usage: buildUsageMetrics({
       provider: llmOut.provider,
       model: llmOut.model,

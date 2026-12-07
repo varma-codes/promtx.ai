@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { getPlatformById } from "@/config/platforms";
-import { SUPPORTED_PLATFORMS } from "@/config/platforms";
-import { ENHANCEMENT_STYLES } from "@/config/styles-and-depths";
+import { getPlatformById, SUPPORTED_PLATFORMS } from "@/config/platforms";
+import { ENHANCEMENT_STYLES, getStyleById } from "@/config/styles-and-depths";
 import type { EnhancementStyle, PlatformId, PromptQualityScore, PromptUsageMetrics } from "@/types";
-import { AIServiceError } from "./errors";
+import { formatPlatformDirectives, parseStructuredJsonOutput } from "./prompt-mechanics";
 import { evaluatePromptQuality } from "./quality-scorer";
 import { buildUsageMetrics } from "./usage-tracker";
 import { getActiveVisionService } from "./index";
@@ -47,11 +46,13 @@ export async function generatePromptFromImage(
   const req = imageToPromptRequestSchema.parse(rawInput);
   const vision = deps.visionService ?? getActiveVisionService();
   const platform = getPlatformById(req.platformId);
+  const style = getStyleById(req.style);
 
   const instruction = [
-    "Analyze ONLY what is visibly present in this image. Do NOT invent unobservable details.",
-    `Format the mainPrompt for ${platform?.name ?? req.platformId}: ${(platform?.formattingGuidance ?? []).join(" ")}`,
-    `Style: ${req.style}. Output language: ${req.outputLanguage}.`,
+    "Analyze ONLY what is visibly present in this image. Do NOT invent unobservable details, brand names, or hidden text.",
+    formatPlatformDirectives(platform),
+    `Style (${style?.name ?? req.style}): ${style?.instruction ?? "Describe visual details accurately."}`,
+    `Write all output fields in ${req.outputLanguage}. Keep mainPrompt strictly ready-to-paste without conversational preamble.`,
     'Return ONLY valid JSON with fields: {"mainPrompt":string,"detailedDescription":string,"subjectAndEnvironment":string,"compositionAndPerspective":string,"lightingAndColor":string,"styleAndAtmosphere":string,"visibleText":string,"technicalDetails":string}.'
   ].join("\n");
 
@@ -59,26 +60,15 @@ export async function generatePromptFromImage(
   const out = await vision.analyzeImage({ imageBase64OrUrl: req.imageDataUrl, instruction });
   const latencyMs = Date.now() - startedAt;
 
-  const cleaned = out.description.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    throw new AIServiceError("AI_MALFORMED_OUTPUT", "Vision model returned malformed JSON.", 502);
-  }
-
-  const validated = visionAnalysisOutputSchema.safeParse(parsed);
-  if (!validated.success) {
-    throw new AIServiceError(
-      "AI_OUTPUT_VALIDATION_FAILED",
-      `Vision output failed validation: ${validated.error.issues[0]?.message ?? "invalid fields"}`,
-      502
-    );
-  }
+  const validatedData = parseStructuredJsonOutput(
+    out.description,
+    visionAnalysisOutputSchema,
+    "Vision output"
+  );
 
   const qualityScore = evaluatePromptQuality({
-    originalPrompt: validated.data.subjectAndEnvironment,
-    enhancedPrompt: validated.data.mainPrompt,
+    originalPrompt: validatedData.subjectAndEnvironment,
+    enhancedPrompt: validatedData.mainPrompt,
     platformId: req.platformId,
     categoryId: "image-generation",
     depth: "standard"
@@ -88,7 +78,7 @@ export async function generatePromptFromImage(
     platformId: req.platformId,
     style: req.style,
     outputLanguage: req.outputLanguage,
-    analysis: validated.data,
+    analysis: validatedData,
     qualityScore,
     usage: buildUsageMetrics({
       provider: vision.providerId ?? "openai",
