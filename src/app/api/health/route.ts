@@ -4,6 +4,8 @@ import { SUPPORTED_PLATFORMS } from "@/config/platforms";
 import { USER_CATEGORIES } from "@/config/categories";
 import { PLATFORM_MODULES } from "@/config/modules";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   return NextResponse.json({
     status: "ok",
