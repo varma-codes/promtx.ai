@@ -4,6 +4,8 @@ import crypto from "node:crypto";
 import { validateApprovedKnowledgeUrl } from "@/services/rag/security";
 import { IdempotentWebhookProcessor } from "@/services/payments/webhook-processor";
 import { OpenAISpeechProvider } from "@/services/ai/media-providers";
+import { getServerEnv } from "@/config/env";
+import { getActiveLLMService } from "@/services/ai";
 import { createTranslatePostHandler } from "@/app/api/prompts/translate/handler";
 import { createImageToPromptHandler } from "@/app/api/prompts/image-to-prompt/handler";
 import { createVoiceToPromptHandler } from "@/app/api/prompts/voice-to-prompt/handler";
@@ -139,4 +141,26 @@ test("AI-1. OpenAISpeechProvider maps full language names to ISO-639-1 codes", a
   });
   assert.equal(out.transcript, "hello world");
   assert.equal(capturedLang, "te");
+});
+
+test("AI-2. getServerEnv and getActiveLLMService fall back to configured Gemini key when OpenAI key is missing", () => {
+  const prevProvider = process.env.AI_DEFAULT_PROVIDER;
+  const prevOpenAI = process.env.OPENAI_API_KEY;
+  const prevGemini = process.env.GEMINI_API_KEY;
+  try {
+    process.env.AI_DEFAULT_PROVIDER = "openai";
+    process.env.OPENAI_API_KEY = "";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    const env = getServerEnv();
+    assert.equal(env.AI_DEFAULT_PROVIDER, "gemini");
+    const llm = getActiveLLMService();
+    assert.equal(llm.providerId, "gemini");
+  } finally {
+    if (prevProvider === undefined) delete process.env.AI_DEFAULT_PROVIDER;
+    else process.env.AI_DEFAULT_PROVIDER = prevProvider;
+    if (prevOpenAI === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = prevOpenAI;
+    if (prevGemini === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = prevGemini;
+  }
 });

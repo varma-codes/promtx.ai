@@ -52,8 +52,24 @@ export function getPublicEnv(): PublicEnv {
   });
 }
 
+function hasProviderCredentials(
+  provider: ServerEnv["AI_DEFAULT_PROVIDER"],
+  parsed: ServerEnv
+): boolean {
+  switch (provider) {
+    case "openai":
+      return Boolean(parsed.OPENAI_API_KEY);
+    case "gemini":
+      return Boolean(parsed.GEMINI_API_KEY);
+    case "anthropic":
+      return Boolean(parsed.ANTHROPIC_API_KEY);
+    case "custom":
+      return Boolean(parsed.AI_CUSTOM_BASE_URL && parsed.AI_CUSTOM_API_KEY);
+  }
+}
+
 function resolveEffectiveProvider(parsed: ServerEnv): ServerEnv["AI_DEFAULT_PROVIDER"] {
-  if (process.env.AI_DEFAULT_PROVIDER) {
+  if (process.env.AI_DEFAULT_PROVIDER && hasProviderCredentials(parsed.AI_DEFAULT_PROVIDER, parsed)) {
     return parsed.AI_DEFAULT_PROVIDER;
   }
   if (parsed.OPENAI_API_KEY) return "openai";
