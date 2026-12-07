@@ -84,16 +84,16 @@ export default function LoginPage() {
           </div>
         )}
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" variant="brand" className="w-full" disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Sign In
         </Button>
 
         <div className="flex justify-between text-xs text-muted-foreground">
-          <Link href="/forgot-password" className="hover:text-cyan-300">
+          <Link href="/forgot-password" className="hover:text-foreground">
             Forgot password?
           </Link>
-          <Link href="/signup" className="hover:text-cyan-300">
+          <Link href="/signup" className="font-medium text-foreground hover:underline">
             Create account
           </Link>
         </div>

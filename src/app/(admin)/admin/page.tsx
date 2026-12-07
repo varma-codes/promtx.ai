@@ -92,7 +92,7 @@ export default function AdminPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription className="flex items-center gap-1.5">
-                  <Database className="h-4 w-4 text-cyan-400" /> RAG Sources / Chunks
+                  <Database className="h-4 w-4 text-brand" /> RAG Sources / Chunks
                 </CardDescription>
                 <CardTitle className="text-2xl">
                   {String((overview?.rag as Record<string, number> | undefined)?.totalDocuments ?? 0)} /{" "}
@@ -103,7 +103,7 @@ export default function AdminPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription className="flex items-center gap-1.5">
-                  <Activity className="h-4 w-4 text-violet-400" /> API &amp; DB Status
+                  <Activity className="h-4 w-4 text-foreground" /> API &amp; DB Status
                 </CardDescription>
                 <CardTitle className="text-2xl">
                   {String(health?.apiStatus || "checking")} / {String(health?.database || "checking")}
@@ -138,7 +138,7 @@ export default function AdminPage() {
                   onChange={(e) => setAnnMessage(e.target.value)}
                   placeholder="Announcement message..."
                 />
-                {annStatus && <p className="text-xs text-cyan-300">{annStatus}</p>}
+                {annStatus && <p className="text-xs text-emerald-700">{annStatus}</p>}
                 <Button type="submit" size="sm">
                   Publish Announcement
                 </Button>

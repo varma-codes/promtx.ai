@@ -38,7 +38,7 @@ export default function AccountSettingsPage() {
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Display name..."
             />
-            {message && <p className="text-xs text-cyan-300">{message}</p>}
+            {message && <p className="text-xs text-emerald-700">{message}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={saveProfile}>
                 Save Profile

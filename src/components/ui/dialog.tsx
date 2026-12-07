@@ -30,14 +30,14 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
           role="dialog"
           aria-modal="true"
           aria-labelledby="dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.16 }}
-            className="w-full max-w-lg rounded-xl border border-cyan-500/30 bg-card p-6 shadow-2xl"
+            className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

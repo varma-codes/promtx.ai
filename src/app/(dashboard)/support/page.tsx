@@ -52,7 +52,7 @@ export default function SupportPage() {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Describe your issue or feedback (min 10 characters)..."
               />
-              {status && <p className="text-xs text-cyan-300">{status}</p>}
+              {status && <p className="text-xs text-emerald-700">{status}</p>}
               <Button type="submit">Submit Support Request</Button>
             </form>
           </CardContent>

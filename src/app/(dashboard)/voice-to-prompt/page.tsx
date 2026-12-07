@@ -308,12 +308,12 @@ export default function VoiceToPromptPage() {
 
       {result && (
         <section className="space-y-6">
-          <Card className="border-cyan-500/40">
+          <Card className="border-primary/40">
             <CardHeader>
               <CardTitle>Enhanced Voice Prompt</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <pre className="whitespace-pre-wrap rounded-md border border-border bg-background/80 p-3 font-mono text-xs">
+              <pre className="whitespace-pre-wrap rounded-lg border border-border bg-muted p-3 font-mono text-xs">
                 {result.enhancedPrompt}
               </pre>
               <div className="flex flex-wrap gap-2">

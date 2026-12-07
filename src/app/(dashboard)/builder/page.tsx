@@ -236,7 +236,7 @@ export default function CustomBuilderPage() {
 
         {/* Live Preview & Actions */}
         <div className="space-y-4">
-          <Card className="sticky top-20 border-cyan-500/30">
+          <Card className="sticky top-20">
             <CardHeader>
               <CardTitle className="text-base">Live Prompt Preview</CardTitle>
               <CardDescription>
@@ -244,7 +244,7 @@ export default function CustomBuilderPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <pre className="max-h-[420px] min-h-[200px] overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-background/80 p-3 font-mono text-xs">
+              <pre className="max-h-[420px] min-h-[200px] overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-3 font-mono text-xs">
                 {generatedPrompt || livePreview || "Start filling any section on the left to preview your prompt..."}
               </pre>
 
@@ -254,7 +254,7 @@ export default function CustomBuilderPage() {
                 </div>
               )}
               {statusMessage && (
-                <div className="rounded-md border border-cyan-500/30 bg-cyan-950/20 p-2.5 text-xs text-cyan-200">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
                   {statusMessage}
                 </div>
               )}

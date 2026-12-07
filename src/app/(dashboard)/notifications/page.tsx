@@ -55,7 +55,7 @@ export default function NotificationsPage() {
         )}
 
         {announcements.length > 0 && (
-          <Card className="border-cyan-500/30">
+          <Card>
             <CardHeader>
               <CardTitle className="text-base">System Announcements</CardTitle>
             </CardHeader>

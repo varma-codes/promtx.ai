@@ -25,20 +25,20 @@ function NeuralCoreMesh() {
         <mesh ref={outerRef}>
           <icosahedronGeometry args={[1.55, 1]} />
           <meshStandardMaterial
-            color="#22d3ee"
-            emissive="#0891b2"
-            emissiveIntensity={0.6}
+            color="#d4d4d4"
+            emissive="#a3a3a3"
+            emissiveIntensity={0.15}
             wireframe
           />
         </mesh>
         <mesh ref={innerRef}>
           <octahedronGeometry args={[0.92, 0]} />
           <meshStandardMaterial
-            color="#8b5cf6"
-            emissive="#6d28d9"
-            emissiveIntensity={0.85}
-            roughness={0.25}
-            metalness={0.8}
+            color="#ff0000"
+            emissive="#990000"
+            emissiveIntensity={0.25}
+            roughness={0.35}
+            metalness={0.4}
           />
         </mesh>
       </group>
@@ -49,9 +49,9 @@ function NeuralCoreMesh() {
 export function AICoreCanvas() {
   return (
     <Canvas camera={{ position: [0, 0, 4.4], fov: 45 }} dpr={[1, 1.5]}>
-      <ambientLight intensity={0.6} />
-      <pointLight position={[4, 4, 4]} intensity={2.2} color="#38bdf8" />
-      <pointLight position={[-4, -3, -2]} intensity={1.8} color="#8b5cf6" />
+      <ambientLight intensity={1.1} />
+      <pointLight position={[4, 4, 4]} intensity={1.5} color="#ffffff" />
+      <pointLight position={[-4, -3, -2]} intensity={0.8} color="#ff0000" />
       <NeuralCoreMesh />
     </Canvas>
   );

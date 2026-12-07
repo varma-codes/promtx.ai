@@ -138,7 +138,7 @@ export function RAGAdminPanel() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Database className="h-4 w-4 text-cyan-400" /> Ingest Knowledge Source
+            <Database className="h-4 w-4 text-brand" /> Ingest Knowledge Source
           </CardTitle>
           <CardDescription>
             Upload PDF, DOCX, TXT, MD, CSV (max 10 MB) or ingest an approved HTTPS URL.
@@ -186,7 +186,7 @@ export function RAGAdminPanel() {
           </div>
 
           {error && <p className="text-xs text-destructive">{error}</p>}
-          {message && <p className="text-xs text-cyan-300">{message}</p>}
+          {message && <p className="text-xs text-emerald-700">{message}</p>}
         </CardContent>
       </Card>
 

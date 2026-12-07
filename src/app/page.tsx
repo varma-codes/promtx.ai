@@ -70,12 +70,13 @@ export default function HomePage() {
       {/* HERO */}
       <section className="grid items-center gap-10 lg:grid-cols-2">
         <div className="space-y-6">
-          <Badge variant="secondary" className="border-cyan-500/30 text-cyan-300">
-            Futuristic AI Prompt Engineering Platform
+          <Badge variant="secondary" className="gap-2 px-3 py-1 text-foreground">
+            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+            Minimalist AI Prompt Engineering Platform
           </Badge>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             Transform Your Ideas Into{" "}
-            <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
+            <span className="underline decoration-brand/80 decoration-4 underline-offset-4">
               Powerful AI Prompts.
             </span>
           </h1>
@@ -84,22 +85,22 @@ export default function HomePage() {
             prompts for leading AI platforms.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button size="lg" asChild>
+            <Button size="lg" variant="brand" asChild>
               <Link href="/enhance">
                 Enhance My Prompt <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="secondary" asChild>
               <Link href="#features">Explore Features</Link>
             </Button>
           </div>
 
-          <div className="rounded-xl border border-border bg-card/60 p-4 text-xs">
-            <p className="font-semibold text-muted-foreground">Example Transformation</p>
-            <p className="mt-1 text-foreground">
-              <span className="text-amber-300">Before:</span> &ldquo;Create a website for my business.&rdquo;
+          <div className="rounded-2xl border border-border bg-muted p-4 text-xs">
+            <p className="font-semibold uppercase tracking-wide text-muted-foreground">Example Transformation</p>
+            <p className="mt-1.5 text-foreground">
+              <span className="font-semibold text-muted-foreground">Before:</span> &ldquo;Create a website for my business.&rdquo;
             </p>
-            <p className="mt-1 text-cyan-300">
+            <p className="mt-1.5 text-emerald-700">
               <span className="font-semibold">After:</span> Structured Role, Target Audience, Required
               Pages, Accessibility (WCAG AA), Security, and Expected Deliverables.
             </p>
@@ -143,10 +144,10 @@ export default function HomePage() {
               <Link
                 key={feat.title}
                 href={feat.href}
-                className="group rounded-xl border border-border bg-card/70 p-4 transition-all hover:border-cyan-500/40 hover:bg-card"
+                className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/40 hover:bg-muted"
               >
-                <Icon className="h-5 w-5 text-cyan-400 transition-transform group-hover:scale-110" />
-                <h3 className="mt-3 text-sm font-semibold">{feat.title}</h3>
+                <Icon className="h-5 w-5 text-brand transition-transform group-hover:scale-105" />
+                <h3 className="mt-3 text-sm font-semibold text-foreground">{feat.title}</h3>
                 <p className="mt-1 text-xs text-muted-foreground">{feat.desc}</p>
               </Link>
             );
@@ -162,9 +163,9 @@ export default function HomePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-4">
           {HOW_IT_WORKS.map((item) => (
-            <Card key={item.step} className="border-border/80 bg-card/70">
+            <Card key={item.step} className="bg-muted">
               <CardHeader className="pb-2">
-                <span className="text-xs font-bold text-cyan-400">STEP {item.step}</span>
+                <span className="text-xs font-bold text-brand">STEP {item.step}</span>
                 <CardTitle className="text-base">{item.title}</CardTitle>
               </CardHeader>
               <CardContent>
@@ -190,7 +191,7 @@ export default function HomePage() {
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           {CENTRALIZED_PLANS.map((plan) => (
-            <Card key={plan.id} className={plan.id === "pro" ? "border-cyan-500/50" : ""}>
+            <Card key={plan.id} className={plan.id === "pro" ? "border-2 border-primary bg-muted" : ""}>
               <CardHeader>
                 <CardTitle>{plan.name}</CardTitle>
                 <CardDescription>{plan.description}</CardDescription>
@@ -205,12 +206,12 @@ export default function HomePage() {
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-cyan-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
-                <Button className="w-full" variant={plan.id === "pro" ? "default" : "outline"} asChild>
+                <Button className="w-full" variant={plan.id === "pro" ? "brand" : "outline"} asChild>
                   <Link href="/pricing">Choose {plan.name}</Link>
                 </Button>
               </CardContent>
@@ -226,9 +227,9 @@ export default function HomePage() {
           {FAQS.map((item) => (
             <details
               key={item.q}
-              className="rounded-xl border border-border bg-card/70 p-4 text-sm"
+              className="rounded-xl border border-border bg-muted p-4 text-sm"
             >
-              <summary className="cursor-pointer font-semibold">{item.q}</summary>
+              <summary className="cursor-pointer font-semibold text-foreground">{item.q}</summary>
               <p className="mt-2 text-xs text-muted-foreground">{item.a}</p>
             </details>
           ))}

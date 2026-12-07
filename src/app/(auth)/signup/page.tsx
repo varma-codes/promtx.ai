@@ -76,17 +76,17 @@ export default function SignupPage() {
           </div>
         )}
         {success && (
-          <div className="rounded-md border border-cyan-500/40 bg-cyan-950/20 p-2.5 text-xs text-cyan-200">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
             {success}
           </div>
         )}
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" variant="brand" className="w-full" disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Create Account
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="text-cyan-300 hover:underline">
+          <Link href="/login" className="font-medium text-foreground hover:underline">
             Sign in
           </Link>
         </p>

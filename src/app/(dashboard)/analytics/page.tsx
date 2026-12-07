@@ -36,9 +36,9 @@ function BreakdownCard({ title, map }: { title: string; map: Record<string, numb
                 <span>{key}</span>
                 <span>{count}</span>
               </div>
-              <div className="h-2 rounded-full bg-muted">
+              <div className="h-2 rounded-full bg-secondary">
                 <div
-                  className="h-full rounded-full bg-cyan-400"
+                  className="h-full rounded-full bg-primary"
                   style={{ width: `${Math.round((count / max) * 100)}%` }}
                 />
               </div>

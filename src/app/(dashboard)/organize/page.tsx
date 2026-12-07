@@ -92,8 +92,8 @@ export default function OrganizePage() {
                 <Heart className="h-4 w-4 text-pink-400" />
                 <span>{t.organize.favorites}</span>
               </div>
-              <div className="flex items-center gap-2 rounded-md bg-muted/40 px-2.5 py-2">
-                <Tag className="h-4 w-4 text-cyan-400" />
+              <div className="flex items-center gap-2 rounded-lg bg-secondary px-2.5 py-2">
+                <Tag className="h-4 w-4 text-brand" />
                 <span>Tags (managed per prompt)</span>
               </div>
             </div>
@@ -125,7 +125,7 @@ export default function OrganizePage() {
               </div>
             )}
             <p>
-              Deleting a folder safely unlinks prompts (<code className="text-cyan-300">ON DELETE SET NULL</code>) so your saved prompts are never lost.
+              Deleting a folder safely unlinks prompts (<code className="rounded bg-secondary px-1 py-0.5 text-foreground">ON DELETE SET NULL</code>) so your saved prompts are never lost.
             </p>
           </CardContent>
         </Card>

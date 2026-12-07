@@ -52,7 +52,7 @@ export default function SubscriptionPage() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {plans.map((plan) => (
-            <Card key={plan.id} className={plan.id === currentPlanId ? "border-cyan-500/50" : ""}>
+            <Card key={plan.id} className={plan.id === currentPlanId ? "border-2 border-primary bg-muted" : ""}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">{plan.name}</CardTitle>

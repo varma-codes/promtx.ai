@@ -102,15 +102,15 @@ export function BeforeAfterPanel({ comparison, onRefineEnhanced }: BeforeAfterPa
           </div>
 
           {/* AFTER */}
-          <div className="flex flex-col justify-between rounded-xl border border-cyan-500/40 bg-cyan-950/15 p-4">
+          <div className="flex flex-col justify-between rounded-xl border border-primary/40 bg-muted p-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Badge variant="default">AFTER</Badge>
-                <span className="text-xs text-cyan-300">
+                <span className="text-xs font-medium text-emerald-700">
                   {comparison.enhancedWordCount} words
                 </span>
               </div>
-              <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-md border border-cyan-500/30 bg-background/80 p-3 font-mono text-xs">
+              <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-background p-3 font-mono text-xs text-foreground">
                 {comparison.enhancedPrompt}
               </pre>
               <div className="space-y-1">
@@ -149,9 +149,9 @@ export function BeforeAfterPanel({ comparison, onRefineEnhanced }: BeforeAfterPa
             <h4 className="text-sm font-semibold">Highlighted Improvements</h4>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {comparison.highlightedImprovements.map((item) => (
-                <div key={item.dimension} className="rounded-lg border border-border bg-muted/20 p-3">
+                <div key={item.dimension} className="rounded-lg border border-border bg-muted p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-cyan-300">{item.label}</span>
+                    <span className="text-xs font-semibold text-foreground">{item.label}</span>
                     <Badge variant="muted">
                       {item.beforeScore} → {item.afterScore}
                     </Badge>

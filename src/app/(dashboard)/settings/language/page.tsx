@@ -110,7 +110,7 @@ export default function LanguageSettingsPage() {
             </div>
           </div>
 
-          {savedNotice && <p className="text-xs text-cyan-300">{savedNotice}</p>}
+          {savedNotice && <p className="text-xs text-emerald-700">{savedNotice}</p>}
           <Button type="button" onClick={savePreferences}>
             <Save className="mr-2 h-4 w-4" /> {t.settings.savePreferences}
           </Button>

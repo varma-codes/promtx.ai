@@ -127,7 +127,7 @@ export function InteractiveRefiner({
   const comparedVersion = compareIndex !== null ? versions[compareIndex] : null;
 
   return (
-    <Card className="border-violet-500/30">
+    <Card className="border-border">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -161,7 +161,7 @@ export function InteractiveRefiner({
                 key={chip}
                 type="button"
                 onClick={() => setInstruction(chip)}
-                className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-cyan-400 hover:text-cyan-300"
+                className="rounded-full border border-border bg-secondary px-3 py-1 text-xs text-foreground transition-colors hover:bg-neutral-200"
               >
                 {chip}
               </button>
@@ -205,7 +205,7 @@ export function InteractiveRefiner({
             </div>
           )}
           {notes && (
-            <div className="rounded-md border border-cyan-500/30 bg-cyan-950/20 p-3 text-xs text-cyan-200">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
               <span className="font-semibold">Refinement notes:</span> {notes}
             </div>
           )}
@@ -214,7 +214,7 @@ export function InteractiveRefiner({
         {/* Version History */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <History className="h-4 w-4 text-violet-400" />
+            <History className="h-4 w-4 text-brand" />
             <span>Version History ({versions.length})</span>
           </div>
 
@@ -280,10 +280,10 @@ export function InteractiveRefiner({
                 </pre>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-cyan-300">
+                <p className="text-xs font-semibold text-emerald-700">
                   Active Version: v{activeVersion.versionNumber}
                 </p>
-                <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-cyan-500/40 p-2.5 font-mono text-xs">
+                <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-border bg-muted p-2.5 font-mono text-xs">
                   {activeVersion.content}
                 </pre>
               </div>

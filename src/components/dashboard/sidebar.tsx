@@ -43,11 +43,11 @@ export function DashboardSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-full shrink-0 rounded-xl border border-border bg-card p-4 lg:w-64">
-      <h2 className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <aside className="w-full shrink-0 rounded-xl border border-border bg-card p-3 lg:w-60">
+      <h2 className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
         Workspace
       </h2>
-      <nav className="mt-3 flex flex-wrap gap-1 lg:flex-col" aria-label="Dashboard navigation">
+      <nav className="mt-2.5 flex flex-wrap gap-1 lg:flex-col" aria-label="Dashboard navigation">
         {SIDEBAR_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href.split("?")[0];
@@ -56,13 +56,13 @@ export function DashboardSidebar() {
               key={item.label}
               href={item.href}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
+                "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors",
                 active
-                  ? "bg-primary/15 text-cyan-300 border border-cyan-500/30"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  ? "bg-secondary font-semibold text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className={cn("h-4 w-4 shrink-0", active ? "text-brand" : "text-muted-foreground")} />
               <span>{item.label}</span>
             </Link>
           );

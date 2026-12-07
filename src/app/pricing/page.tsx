@@ -43,34 +43,34 @@ export default function PricingPage() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <div className="flex rounded-lg border border-border p-1 text-xs">
+          <div className="flex rounded-full bg-secondary p-1 text-xs">
             <button
               type="button"
               onClick={() => setFrequency("monthly")}
-              className={`rounded px-3 py-1 ${frequency === "monthly" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${frequency === "monthly" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               Monthly
             </button>
             <button
               type="button"
               onClick={() => setFrequency("yearly")}
-              className={`rounded px-3 py-1 ${frequency === "yearly" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${frequency === "yearly" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               Yearly
             </button>
           </div>
-          <div className="flex rounded-lg border border-border p-1 text-xs">
+          <div className="flex rounded-full bg-secondary p-1 text-xs">
             <button
               type="button"
               onClick={() => setCurrency("INR")}
-              className={`rounded px-3 py-1 ${currency === "INR" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${currency === "INR" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               INR (₹)
             </button>
             <button
               type="button"
               onClick={() => setCurrency("USD")}
-              className={`rounded px-3 py-1 ${currency === "USD" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${currency === "USD" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               USD ($)
             </button>
@@ -89,11 +89,11 @@ export default function PricingPage() {
           const amount = getPlanAmount(plan, currency, frequency);
           const symbol = currency === "INR" ? "₹" : "$";
           return (
-            <Card key={plan.id} className={plan.id === "pro" ? "border-cyan-500/50" : ""}>
+            <Card key={plan.id} className={plan.id === "pro" ? "border-2 border-primary bg-muted" : ""}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>{plan.name}</CardTitle>
-                  {plan.id === "pro" && <Badge>Recommended</Badge>}
+                  {plan.id === "pro" && <Badge className="bg-red-50 text-brand">Recommended</Badge>}
                 </div>
                 <CardDescription>{plan.description}</CardDescription>
                 <p className="pt-3 text-3xl font-bold">
@@ -108,7 +108,7 @@ export default function PricingPage() {
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-cyan-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -116,6 +116,7 @@ export default function PricingPage() {
                 {plan.id !== "free" && (
                   <Button
                     type="button"
+                    variant={plan.id === "pro" ? "brand" : "default"}
                     className="w-full"
                     onClick={() => startCheckout(plan.id as "pro" | "premium")}
                   >

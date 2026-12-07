@@ -132,7 +132,7 @@ export default function ImageToPromptPage() {
                 const file = e.dataTransfer.files?.[0];
                 if (file) handleFileSelected(file);
               }}
-              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-cyan-500/40 bg-muted/20 p-4 text-center transition-colors hover:bg-muted/40"
+              className="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-input bg-muted p-4 text-center transition-colors hover:bg-secondary"
             >
               {previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -143,7 +143,7 @@ export default function ImageToPromptPage() {
                 />
               ) : (
                 <div className="space-y-2 text-muted-foreground">
-                  <ImagePlus className="mx-auto h-8 w-8 text-cyan-400" />
+                  <ImagePlus className="mx-auto h-8 w-8 text-brand" />
                   <p className="text-xs">{t.imageToPrompt.dropHint}</p>
                 </div>
               )}
@@ -243,12 +243,12 @@ export default function ImageToPromptPage() {
               </div>
             )}
             {status && (
-              <div className="rounded-md border border-cyan-500/30 bg-cyan-950/20 p-3 text-xs text-cyan-200">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
                 {status}
               </div>
             )}
 
-            <Button type="button" size="lg" className="w-full" disabled={!previewUrl || isLoading} onClick={handleAnalyze}>
+            <Button type="button" size="lg" variant="brand" className="w-full" disabled={!previewUrl || isLoading} onClick={handleAnalyze}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.common.loading}
@@ -265,7 +265,7 @@ export default function ImageToPromptPage() {
 
       {result && (
         <section className="space-y-6">
-          <Card className="border-cyan-500/40">
+          <Card className="border-primary/40">
             <CardHeader>
               <CardTitle>Generated Image Prompt</CardTitle>
             </CardHeader>

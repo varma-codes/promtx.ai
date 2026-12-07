@@ -399,13 +399,13 @@ export default function EnhanceWorkspacePage() {
               </div>
             )}
             {statusMessage && (
-              <div className="rounded-md border border-cyan-500/30 bg-cyan-950/20 p-3 text-sm text-cyan-200">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
                 {statusMessage}
               </div>
             )}
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" size="lg" disabled={isLoading}>
+              <Button type="submit" size="lg" variant="brand" disabled={isLoading}>
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Enhancing Prompt...
@@ -426,7 +426,7 @@ export default function EnhanceWorkspacePage() {
 
       {result && (
         <section className="space-y-6" aria-live="polite">
-          <Card className="border-cyan-500/40">
+          <Card className="border-primary/40">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -479,7 +479,7 @@ export default function EnhanceWorkspacePage() {
           <QualityScoreCard score={result.qualityScore} />
 
           {result.ragUsed && result.ragCitations && result.ragCitations.length > 0 && (
-            <Card className="border-cyan-500/30">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-base">Retrieved Knowledge Sources</CardTitle>
                 <CardDescription>

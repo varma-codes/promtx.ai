@@ -42,12 +42,12 @@ export default function ForgotPasswordPage() {
           placeholder="you@example.com"
         />
         {error && <p className="text-xs text-destructive">{error}</p>}
-        {message && <p className="text-xs text-cyan-300">{message}</p>}
-        <Button type="submit" className="w-full">
+        {message && <p className="text-xs text-emerald-700">{message}</p>}
+        <Button type="submit" variant="brand" className="w-full">
           Send Reset Link
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          <Link href="/login" className="hover:text-cyan-300">
+          <Link href="/login" className="hover:text-foreground">
             Back to Sign in
           </Link>
         </p>

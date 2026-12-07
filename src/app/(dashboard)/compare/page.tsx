@@ -190,7 +190,7 @@ export default function ComparePromptsPage() {
         <section className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {result.items.map((item) => (
-              <Card key={item.id} className="border-cyan-500/30">
+              <Card key={item.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-base">{item.label}</CardTitle>
@@ -288,7 +288,7 @@ export default function ComparePromptsPage() {
               {result.combinedPrompt && (
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-cyan-300">
+                    <h4 className="text-sm font-semibold text-foreground">
                       Synthesized Best-of-Both Prompt
                     </h4>
                     <Button
@@ -305,7 +305,7 @@ export default function ComparePromptsPage() {
                       {copiedCombined ? "Copied" : "Copy Combined"}
                     </Button>
                   </div>
-                  <pre className="whitespace-pre-wrap rounded-md border border-cyan-500/40 bg-background/70 p-3 font-mono text-xs">
+                  <pre className="whitespace-pre-wrap rounded-lg border border-primary/30 bg-muted p-3 font-mono text-xs">
                     {result.combinedPrompt}
                   </pre>
                 </div>

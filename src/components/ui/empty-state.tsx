@@ -18,9 +18,9 @@ export function EmptyState({
   actionLabel
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-950/30">
-        <Icon className="h-5 w-5 text-cyan-400" />
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted p-8 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background">
+        <Icon className="h-5 w-5 text-brand" />
       </div>
       <h3 className="mt-4 text-sm font-semibold">{title}</h3>
       <p className="mt-1 max-w-md text-xs text-muted-foreground">{description}</p>

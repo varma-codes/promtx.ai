@@ -17,9 +17,9 @@ interface AlternativesPanelProps {
 }
 
 const LEVEL_STYLES: Record<AlternativePromptVariant["level"], string> = {
-  simple: "border-cyan-500/40 bg-cyan-950/20",
-  advanced: "border-blue-500/40 bg-blue-950/20",
-  expert: "border-violet-500/40 bg-violet-950/20"
+  simple: "border-border bg-muted",
+  advanced: "border-border bg-card",
+  expert: "border-primary bg-muted"
 };
 
 export function AlternativesPanel({
