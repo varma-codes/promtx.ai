@@ -11,7 +11,7 @@ const publicEnvSchema = z.object({
 const serverEnvSchema = publicEnvSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
   DATABASE_URL: z.string().optional().default(""),
-  AI_DEFAULT_PROVIDER: z.enum(["openai", "gemini", "anthropic", "custom"]).default("openai"),
+  AI_DEFAULT_PROVIDER: z.enum(["openai", "gemini", "anthropic", "custom"]).default("gemini"),
   AI_DEFAULT_MODEL: z.string().optional().default(""),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(2000).max(120000).default(30000),
   AI_MAX_RETRIES: z.coerce.number().int().min(0).max(4).default(2),
@@ -20,7 +20,7 @@ const serverEnvSchema = publicEnvSchema.extend({
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   AI_CUSTOM_BASE_URL: z.string().optional().default(""),
   AI_CUSTOM_API_KEY: z.string().optional().default(""),
-  AI_EMBEDDING_PROVIDER: z.string().optional().default("openai"),
+  AI_EMBEDDING_PROVIDER: z.string().optional().default("gemini"),
   AI_EMBEDDING_MODEL: z.string().optional().default(""),
   AI_VISION_MODEL: z.string().optional().default(""),
   AI_SPEECH_MODEL: z.string().optional().default(""),
@@ -72,8 +72,8 @@ function resolveEffectiveProvider(parsed: ServerEnv): ServerEnv["AI_DEFAULT_PROV
   if (process.env.AI_DEFAULT_PROVIDER && hasProviderCredentials(parsed.AI_DEFAULT_PROVIDER, parsed)) {
     return parsed.AI_DEFAULT_PROVIDER;
   }
-  if (parsed.OPENAI_API_KEY) return "openai";
   if (parsed.GEMINI_API_KEY) return "gemini";
+  if (parsed.OPENAI_API_KEY) return "openai";
   if (parsed.ANTHROPIC_API_KEY) return "anthropic";
   if (parsed.AI_CUSTOM_BASE_URL && parsed.AI_CUSTOM_API_KEY) return "custom";
   return parsed.AI_DEFAULT_PROVIDER;

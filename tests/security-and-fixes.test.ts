@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { validateApprovedKnowledgeUrl } from "@/services/rag/security";
 import { IdempotentWebhookProcessor } from "@/services/payments/webhook-processor";
-import { OpenAISpeechProvider } from "@/services/ai/media-providers";
+import { GeminiSpeechProvider, OpenAISpeechProvider } from "@/services/ai/media-providers";
 import { getServerEnv } from "@/config/env";
-import { getActiveLLMService } from "@/services/ai";
+import { getActiveLLMService, getActiveSpeechService, getActiveVisionService } from "@/services/ai";
+import { GeminiEmbeddingProvider, getActiveEmbeddingService } from "@/services/rag/embeddings";
 import { createTranslatePostHandler } from "@/app/api/prompts/translate/handler";
 import { createImageToPromptHandler } from "@/app/api/prompts/image-to-prompt/handler";
 import { createVoiceToPromptHandler } from "@/app/api/prompts/voice-to-prompt/handler";
@@ -158,6 +159,66 @@ test("AI-2. getServerEnv and getActiveLLMService fall back to configured Gemini 
   } finally {
     if (prevProvider === undefined) delete process.env.AI_DEFAULT_PROVIDER;
     else process.env.AI_DEFAULT_PROVIDER = prevProvider;
+    if (prevOpenAI === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = prevOpenAI;
+    if (prevGemini === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = prevGemini;
+  }
+});
+
+test("AI-3. All AI services (LLM, Vision, Speech, Embeddings) route to Gemini when GEMINI_API_KEY is configured", async () => {
+  const prevProvider = process.env.AI_DEFAULT_PROVIDER;
+  const prevEmbProvider = process.env.AI_EMBEDDING_PROVIDER;
+  const prevOpenAI = process.env.OPENAI_API_KEY;
+  const prevGemini = process.env.GEMINI_API_KEY;
+  try {
+    delete process.env.AI_DEFAULT_PROVIDER;
+    delete process.env.AI_EMBEDDING_PROVIDER;
+    process.env.OPENAI_API_KEY = "";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+
+    const env = getServerEnv();
+    assert.equal(env.AI_DEFAULT_PROVIDER, "gemini");
+    assert.equal(getActiveLLMService().providerId, "gemini");
+    assert.equal(getActiveVisionService().providerId, "gemini");
+    assert.ok(getActiveSpeechService() instanceof GeminiSpeechProvider);
+    assert.ok(getActiveEmbeddingService() instanceof GeminiEmbeddingProvider);
+
+    const speech = new GeminiSpeechProvider({
+      apiKey: "test-gemini-key",
+      model: "gemini-3.5-flash-lite",
+      timeoutMs: 5000,
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "hello gemini speech" }] } }] }),
+          { status: 200 }
+        )
+    });
+    const speechRes = await speech.transcribe({
+      audioBuffer: new ArrayBuffer(4),
+      mimeType: "audio/webm",
+      language: "English"
+    });
+    assert.equal(speechRes.transcript, "hello gemini speech");
+
+    const emb = new GeminiEmbeddingProvider({
+      apiKey: "test-gemini-key",
+      model: "text-embedding-004",
+      timeoutMs: 5000,
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({ embeddings: [{ values: [0.1, 0.2, 0.3] }] }),
+          { status: 200 }
+        )
+    });
+    const embRes = await emb.embed({ texts: ["promptx"] });
+    assert.equal(embRes.dimensions, 3);
+    assert.deepEqual(embRes.vectors[0], [0.1, 0.2, 0.3]);
+  } finally {
+    if (prevProvider === undefined) delete process.env.AI_DEFAULT_PROVIDER;
+    else process.env.AI_DEFAULT_PROVIDER = prevProvider;
+    if (prevEmbProvider === undefined) delete process.env.AI_EMBEDDING_PROVIDER;
+    else process.env.AI_EMBEDDING_PROVIDER = prevEmbProvider;
     if (prevOpenAI === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = prevOpenAI;
     if (prevGemini === undefined) delete process.env.GEMINI_API_KEY;

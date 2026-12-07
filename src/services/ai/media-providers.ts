@@ -230,3 +230,73 @@ export class OpenAISpeechProvider implements SpeechTranscriptionService {
     }
   }
 }
+
+export class GeminiSpeechProvider implements SpeechTranscriptionService {
+  constructor(
+    private readonly config: {
+      apiKey: string;
+      model: string;
+      timeoutMs: number;
+      fetchImpl?: FetchLike;
+    }
+  ) {}
+
+  async transcribe(input: SpeechTranscriptionInput): Promise<{ transcript: string }> {
+    const fetchFn = this.config.fetchImpl ?? fetch;
+    const base64Audio = Buffer.from(input.audioBuffer).toString("base64");
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      this.config.model
+    )}:generateContent?key=${encodeURIComponent(this.config.apiKey)}`;
+    const langHint = input.language ? ` The spoken language is ${input.language}.` : "";
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
+    try {
+      const response = await fetchFn(endpoint, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `Transcribe the following audio accurately into plain text without commentary or markdown.${langHint}`
+                },
+                {
+                  inlineData: {
+                    mimeType: input.mimeType || "audio/webm",
+                    data: base64Audio
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.1
+          }
+        })
+      });
+      clearTimeout(timer);
+
+      if (!response.ok) {
+        const txt = await response.text().catch(() => "");
+        throw new AIServiceError("AI_PROVIDER_ERROR", `Gemini Speech HTTP ${response.status}: ${txt.slice(0, 200)}`, 502);
+      }
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (typeof text !== "string" || !text.trim()) {
+        throw new AIServiceError("AI_MALFORMED_OUTPUT", "Gemini transcription returned empty text.", 502);
+      }
+      return { transcript: text.trim() };
+    } catch (error) {
+      clearTimeout(timer);
+      if (error instanceof AIServiceError) throw error;
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new AIServiceError("AI_TIMEOUT", "Gemini speech transcription timed out.", 504);
+      }
+      throw new AIServiceError("AI_PROVIDER_ERROR", error instanceof Error ? error.message : "Speech error", 502);
+    }
+  }
+}

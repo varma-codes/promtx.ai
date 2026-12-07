@@ -12,6 +12,7 @@ import {
   type FetchLike
 } from "./providers";
 import {
+  GeminiSpeechProvider,
   GeminiVisionProvider,
   OpenAISpeechProvider,
   OpenAIVisionProvider
@@ -95,7 +96,15 @@ export function getActiveLLMService(fetchImpl?: FetchLike): LLMService {
 
 export function getActiveVisionService(fetchImpl?: FetchLike): VisionService {
   const env = getServerEnv();
-  if (env.OPENAI_API_KEY && (env.AI_DEFAULT_PROVIDER === "openai" || !env.GEMINI_API_KEY)) {
+  if (env.GEMINI_API_KEY && (env.AI_DEFAULT_PROVIDER === "gemini" || !env.OPENAI_API_KEY)) {
+    return new GeminiVisionProvider({
+      apiKey: env.GEMINI_API_KEY,
+      model: env.AI_VISION_MODEL || env.AI_DEFAULT_MODEL || "gemini-3.5-flash-lite",
+      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
+      fetchImpl
+    });
+  }
+  if (env.OPENAI_API_KEY) {
     return new OpenAIVisionProvider({
       apiKey: env.OPENAI_API_KEY,
       model: env.AI_VISION_MODEL || "gpt-4o-mini",
@@ -103,36 +112,36 @@ export function getActiveVisionService(fetchImpl?: FetchLike): VisionService {
       fetchImpl
     });
   }
-  if (env.GEMINI_API_KEY) {
-    return new GeminiVisionProvider({
-      apiKey: env.GEMINI_API_KEY,
-      model: env.AI_VISION_MODEL || "gemini-3.5-flash-lite",
-      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
-      fetchImpl
-    });
-  }
   throw new AIServiceError(
     "AI_PROVIDER_NOT_CONFIGURED",
-    "No vision-capable AI provider is configured. Set OPENAI_API_KEY or GEMINI_API_KEY in .env.local.",
+    "No vision-capable AI provider is configured. Set GEMINI_API_KEY or OPENAI_API_KEY in .env.local.",
     503
   );
 }
 
 export function getActiveSpeechService(fetchImpl?: FetchLike): SpeechTranscriptionService {
   const env = getServerEnv();
-  if (!env.OPENAI_API_KEY) {
-    throw new AIServiceError(
-      "AI_PROVIDER_NOT_CONFIGURED",
-      "Server-side speech transcription requires OPENAI_API_KEY in .env.local (or use browser speech recognition).",
-      503
-    );
+  if (env.GEMINI_API_KEY && (env.AI_DEFAULT_PROVIDER === "gemini" || !env.OPENAI_API_KEY)) {
+    return new GeminiSpeechProvider({
+      apiKey: env.GEMINI_API_KEY,
+      model: env.AI_SPEECH_MODEL || env.AI_DEFAULT_MODEL || "gemini-3.5-flash-lite",
+      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
+      fetchImpl
+    });
   }
-  return new OpenAISpeechProvider({
-    apiKey: env.OPENAI_API_KEY,
-    model: env.AI_SPEECH_MODEL || "whisper-1",
-    timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
-    fetchImpl
-  });
+  if (env.OPENAI_API_KEY) {
+    return new OpenAISpeechProvider({
+      apiKey: env.OPENAI_API_KEY,
+      model: env.AI_SPEECH_MODEL || "whisper-1",
+      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
+      fetchImpl
+    });
+  }
+  throw new AIServiceError(
+    "AI_PROVIDER_NOT_CONFIGURED",
+    "No speech transcription provider is configured. Set GEMINI_API_KEY or OPENAI_API_KEY in .env.local.",
+    503
+  );
 }
 
 export * from "./provider.interface";

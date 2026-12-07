@@ -81,8 +81,100 @@ export class OpenAIEmbeddingProvider implements EmbeddingService {
   }
 }
 
+export class GeminiEmbeddingProvider implements EmbeddingService {
+  constructor(
+    private readonly config: {
+      apiKey: string;
+      model: string;
+      timeoutMs: number;
+      fetchImpl?: FetchLike;
+    }
+  ) {}
+
+  async embed(input: EmbeddingInput): Promise<EmbeddingOutput> {
+    const model = input.model || this.config.model;
+    const uncachedTexts: string[] = [];
+    const results: Array<number[] | null> = input.texts.map((t) => {
+      const hit = embeddingCache.get(`gemini:${model}:${t}`);
+      if (hit) return hit;
+      uncachedTexts.push(t);
+      return null;
+    });
+
+    if (uncachedTexts.length > 0) {
+      const fetchFn = this.config.fetchImpl ?? fetch;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:batchEmbedContents?key=${encodeURIComponent(this.config.apiKey)}`;
+
+      try {
+        const res = await fetchFn(endpoint, {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requests: uncachedTexts.map((text) => ({
+              model: `models/${model}`,
+              content: { parts: [{ text }] }
+            }))
+          })
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          const msg = await res.text().catch(() => "");
+          throw new AIServiceError("AI_PROVIDER_ERROR", `Gemini Embedding API HTTP ${res.status}: ${msg.slice(0, 200)}`, 502);
+        }
+        const data = await res.json();
+        const vectors: number[][] = (data?.embeddings || []).map((e: { values: number[] }) => e.values);
+        if (vectors.length !== uncachedTexts.length) {
+          throw new AIServiceError("AI_MALFORMED_OUTPUT", "Gemini embedding vector count mismatch.", 502);
+        }
+
+        let vIdx = 0;
+        for (let i = 0; i < results.length; i++) {
+          if (results[i] === null) {
+            const vec = vectors[vIdx++];
+            embeddingCache.set(`gemini:${model}:${input.texts[i]}`, vec);
+            results[i] = vec;
+          }
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        if (err instanceof AIServiceError) throw err;
+        throw new AIServiceError(
+          "AI_PROVIDER_ERROR",
+          err instanceof Error ? err.message : "Gemini embedding request failed.",
+          502
+        );
+      }
+    }
+
+    const finalVectors = results as number[][];
+    return {
+      vectors: finalVectors,
+      model,
+      dimensions: finalVectors[0]?.length || 0
+    };
+  }
+}
+
 export function getActiveEmbeddingService(fetchImpl?: FetchLike): EmbeddingService | null {
   const env = getServerEnv();
+  if (env.GEMINI_API_KEY && (env.AI_EMBEDDING_PROVIDER === "gemini" || !env.OPENAI_API_KEY)) {
+    const model =
+      env.AI_EMBEDDING_MODEL && !env.AI_EMBEDDING_MODEL.startsWith("text-embedding-3")
+        ? env.AI_EMBEDDING_MODEL
+        : "text-embedding-004";
+    return new GeminiEmbeddingProvider({
+      apiKey: env.GEMINI_API_KEY,
+      model,
+      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
+      fetchImpl
+    });
+  }
   if (!env.OPENAI_API_KEY) return null;
   return new OpenAIEmbeddingProvider({
     apiKey: env.OPENAI_API_KEY,
